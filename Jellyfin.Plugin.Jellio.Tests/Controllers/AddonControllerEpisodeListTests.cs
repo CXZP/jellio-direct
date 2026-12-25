@@ -52,4 +52,31 @@ public class AddonControllerEpisodeListTests
 
         Assert.Equal($"jelliopp:{SeriesId}", meta.Id);
     }
+
+    [Fact]
+    public void MapToMeta_UseJellyfinId_StillPassesTheImdbIdOn()
+    {
+        var with = AddonController.MapToMeta(Series("tt2321542"), StremioType.Series, "https://jf", useJellyfinId: true);
+        var without = AddonController.MapToMeta(Series(null), StremioType.Series, "https://jf", useJellyfinId: true);
+
+        Assert.Contains("\"imdb_id\":\"tt2321542\"", System.Text.Json.JsonSerializer.Serialize(with));
+        Assert.DoesNotContain("imdb_id", System.Text.Json.JsonSerializer.Serialize(without));
+    }
+
+    [Theory]
+    [InlineData("Continuing", null, "2012-")]
+    [InlineData("Ended", null, "2012")]
+    [InlineData(null, null, "2012")]
+    [InlineData("Ended", 2012, "2012")]
+    [InlineData("Ended", 2014, "2012-2014")]
+    [InlineData(null, 2014, "2012-2014")]
+    public void MapToMeta_YearsOfASeries(string? status, int? endYear, string expected)
+    {
+        var series = Series("tt2321542");
+        series.PremiereDate = new DateTime(2012, 10, 4, 0, 0, 0, DateTimeKind.Utc);
+        series.Status = status;
+        series.EndDate = endYear is { } year ? new DateTime(year, 12, 20, 0, 0, 0, DateTimeKind.Utc) : null;
+
+        Assert.Equal(expected, AddonController.MapToMeta(series, StremioType.Series, "https://jf").ReleaseInfo);
+    }
 }

@@ -9,6 +9,11 @@ public class MetaDto
     [JsonPropertyName("id")]
     public required string Id { get; set; }
 
+    /// <summary>Gets or sets the IMDb id, for apps that look up more about a title whose id is a jelliopp one.</summary>
+    [JsonPropertyName("imdb_id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ImdbId { get; set; }
+
     [JsonPropertyName("type")]
     public required string Type { get; set; }
 

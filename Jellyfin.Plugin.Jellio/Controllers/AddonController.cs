@@ -804,23 +804,28 @@ public class AddonController : ControllerBase
             releaseInfo = premiereYear;
             if (stremioType == StremioType.Series)
             {
-                releaseInfo += "-";
-                if (dto.Status != "Continuing" && dto.EndDate.HasValue)
+                // "2012-" says that it is still running, so only when Jellyfin says so.
+                if (dto.Status == "Continuing")
                 {
-                    var endYear = dto.EndDate.Value.Year.ToString(CultureInfo.InvariantCulture);
-                    if (premiereYear != endYear)
-                    {
-                        releaseInfo += endYear;
-                    }
+                    releaseInfo += "-";
+                }
+                else if (dto.EndDate.HasValue && dto.EndDate.Value.Year > dto.PremiereDate.Value.Year)
+                {
+                    releaseInfo += "-" + dto.EndDate.Value.Year.ToString(CultureInfo.InvariantCulture);
                 }
             }
         }
+
+        var imdbId = dto.ProviderIds != null && dto.ProviderIds.TryGetValue("Imdb", out var idVal) && !string.IsNullOrWhiteSpace(idVal)
+            ? idVal
+            : null;
 
         var meta = new MetaDto
         {
             // An IMDb id lets Stremio use Cinemeta's details and episode list (and other addons
             // find the title); a jelliopp id makes it ask this addon instead.
-            Id = !useJellyfinId && dto.ProviderIds.TryGetValue("Imdb", out var idVal) ? idVal : $"jelliopp:{dto.Id}",
+            Id = !useJellyfinId && imdbId != null ? imdbId : $"jelliopp:{dto.Id}",
+            ImdbId = imdbId,
             Type = stremioType.ToString().ToLower(CultureInfo.InvariantCulture),
             Name = dto.Name,
             Poster = $"{baseUrl}/Items/{dto.Id}/Images/Primary",
