@@ -11,7 +11,5 @@ owner: "CXZP"
 artifacts:
   - "Jellyfin.Plugin.JellioDirect.dll"
 changelog: |
-  - Subtitles on the HLS entries, matched to the file that is playing
-  - Finds episodes that IMDb numbers differently from Jellyfin (specials, OVAs)
-  - Episode list option: Cinemeta (IMDb) or Jellyfin (your own seasons, numbering and thumbnails)
-  - Redesigned settings page
+  - Sends the IMDb ID with every title that has one, so apps can look up cast, studios and more when the episode list is set to Jellyfin
+  - Series years: "2012-" only while the series is still running, otherwise "2012-2014" or just "2012"
